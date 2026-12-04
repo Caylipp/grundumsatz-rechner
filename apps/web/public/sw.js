@@ -1,7 +1,10 @@
 // Minimaler Service Worker: macht den Rechner offline nutzbar (App-Modus).
 // Alle Pfade sind relativ zum Speicherort dieser Datei, damit die Seite auch unter einem Unterpfad läuft.
 const CACHE = 'grundumsatz-v2';
-const CORE = ['./', './methodik/', './en/', './es/', './vi/', './manifest.webmanifest', './icon.svg'];
+const CORE = [
+  './', './methodik/', './en/', './es/', './vi/', './manifest.webmanifest', './icon.svg',
+  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
+];
 const ROOT = new URL('./', self.location).href;
 
 self.addEventListener('install', (event) => {

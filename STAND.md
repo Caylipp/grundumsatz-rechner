@@ -15,12 +15,13 @@
 
 - Plan-Check, Untergrenze (2026-12-04): Lag die Ø-Zufuhr unter der Untergrenze (1200/1500) und der Verlauf zu langsam, stand „Erhöhen um 0 kcal“. Jetzt wird mindestens bis zur Untergrenze angehoben (weiter auf ±300 gedeckelt, Hinweis bleibt); ein Vorschlag von 0 kcal wird nie gezeigt, sondern „im Plan“ (mit Untergrenzen-Hinweis). 3 neue Tests, 107 grün, Build ok. Keine neuen Texte.
 
+- Neu (2026-12-05): **PNG-Icons** (`scripts/make-icons.mjs`, `npm run icons`, aus `apps/web/public/icon.svg`): `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (volle Fläche, Motiv auf 70 %), `apple-touch-icon.png` (180, ohne Transparenz) in `apps/web/public/`; Manifest und `<link rel="apple-touch-icon">` angepasst, Service Worker legt die PNGs mit ab. iOS-AppIcon (`AppIcon-512@2x.png`, 1024 px) neu, ohne Alpha-Kanal. Rendering mit dem Headless-Chromium aus dem Playwright-Cache, keine neuen Pakete. Tests 115 grün, Build grün. Nicht deployt, kein iOS-Build.
 - Neu (2026-12-05): **Trainingsstatus und Mahlzeitenverteilung** im Makro-Block (`macro.ts`: `PROTEIN_PER_KG_NO_STRENGTH`, `parseTraining`, `planMeals`, `parseMeals`; Auswahlfelder `training`/`meals` in `Goal.astro`, gespeichert wie die übrigen Ziel-Felder, wandern in Sicherung und Teilen-Link, alte Daten bleiben gültig). Standard "Kraft" = bisherige Spannen unverändert (Test belegt das für alle Ziele und beide Bezüge). Ohne Krafttraining (kein Training oder Ausdauer): Abnehmen 1,2–1,6, Halten 1,0–1,4, Zunehmen 1,2–1,6 g/kg Körpergewicht (fettfreie Masse 1,6–2,2 / 1,1–1,6 / 1,4–2,0); eigene Ableitung aus Morton 2018, ISSN 2017, Helms 2014, DGE. Mahlzeiten 2–5 (Standard 3): Eiweiß pro Mahlzeit (Spanne) und kcal pro Mahlzeit, Hinweis unter 20 g Eiweiß je Mahlzeit (Moore 2015, Schoenfeld/Aragon 2018). Texte in 4 Sprachen, Methodik ergänzt. Tests: 115 grün (vorher 107), Typecheck und Build grün, Browser-Check (Desktop und 390 px, 4 Sprachen, keine Konsolenfehler). Die Werte ohne Krafttraining sind meine Festlegung, bitte gegenlesen.
 
 ## Nächste Schritte
 - **Deploy** (bewusst nicht gemacht): `npm run deploy` nach Durchsicht der neuen Abschnitte auf dem iPhone/Browser.
 - Plan-Check ggf. mit Rückschreiben der angepassten Zufuhr in den Ziel-Rechner (aktuell nur Vorschlag).
-- iOS-App neu bauen (`npm run ios:ipa`), PNG-Icons, Impressum/Datenschutz mit echten Angaben füllen (wie bisher offen).
+- iOS-App neu bauen (`npm run ios:ipa`), Impressum/Datenschutz mit echten Angaben füllen (wie bisher offen).
 
 ## Offene Fragen an Philipp
 - Soll der Teilen-Link in der iOS-App ausgeblendet bleiben (dort gibt es keine öffentliche Adresse)? Aktuell ja.
