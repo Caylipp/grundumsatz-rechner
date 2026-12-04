@@ -29,6 +29,7 @@ export { fuse, fuseIndependent, quad } from './stats';
 export { LOCALES, MESSAGES, formatters, messages, type Messages } from './i18n';
 export {
   GOAL_PACES,
+  INTAKE_FLOOR,
   GOAL_WEEKS_MAX,
   GOAL_WEEKS_MIN,
   GOAL_WEIGHT_MAX,
@@ -62,3 +63,13 @@ export {
   type MacroRange,
 } from './macro';
 export { planTrack, planWeightAt, type PlanTrackPoint } from './planTrack';
+export {
+  PLAN_ADJUST_MAX_STEP,
+  PLAN_ADJUST_MIN_DAYS,
+  PLAN_ADJUST_MIN_WEIGHTS,
+  PLAN_ADJUST_TOLERANCE,
+  planAdjustment,
+  type PlanAdjustInput,
+  type PlanAdjustOk,
+  type PlanAdjustResult,
+} from './planAdjust';

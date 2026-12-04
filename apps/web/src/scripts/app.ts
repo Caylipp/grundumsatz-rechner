@@ -9,6 +9,8 @@ import {
   decodeShare,
   encodeShare,
   parseBackup,
+  INTAKE_FLOOR,
+  planAdjustment,
   planGoal,
   planMacros,
   sanitizeFields,
@@ -557,13 +559,41 @@ function fillPaceOptions(dir: 'lose' | 'gain') {
 }
 
 /** Plan fürs Verlaufs-Chart (nur Abnahme/Zunahme) und letztes adaptives Ergebnis. */
-let activePlan: { curve: GoalOk['curve']; targetKg: number } | undefined;
+let activePlan: { curve: GoalOk['curve']; targetKg: number; intake: number; rateKgPerWeek: number; minIntake?: number } | undefined;
 let lastAdaptive: AdaptiveResult | undefined;
 
 function refreshLogChart() {
   const firstWeight = log.find((e) => typeof e.weightKg === 'number');
   const plan = activePlan && firstWeight ? { curve: activePlan.curve, startDate: firstWeight.date, targetKg: activePlan.targetKg } : undefined;
   $('#log-chart').innerHTML = renderChart(log, lastAdaptive, locale, T.tracker, plan);
+  renderPlanAdjust();
+}
+
+function renderPlanAdjust() {
+  const A = T.tracker.adjust;
+  const body = $('#plan-adjust-body');
+  if (!activePlan) {
+    body.innerHTML = `<p class="muted">${esc(A.needPlan)}</p>`;
+    return;
+  }
+  const r = planAdjustment({ entries: log, planRateKgPerWeek: activePlan.rateKgPerWeek, planIntake: activePlan.intake, minIntake: activePlan.minIntake });
+  if (r.status === 'insufficient') {
+    body.innerHTML = `<p class="muted">${esc(A.notEnough(r.days, r.weights))}</p>`;
+    return;
+  }
+  const rate = (x: number) => signed(x, f.dec2);
+  const lines = [`<p>${esc(A.rates({ actual: rate(r.actualRateKgPerWeek), plan: rate(r.planRateKgPerWeek), range: f.dec2(r.rateRange) }))}</p>`];
+  if (r.tdee && r.avgIntake !== undefined) lines.push(`<p>${esc(A.tdee({ value: f.int(r.tdee.value), range: f.int(r.tdee.range), intake: f.int(r.avgIntake) }))}</p>`);
+  if (r.verdict === 'onTrack') lines.push(`<p class="adjust-main">${esc(A.onTrack)}</p>`);
+  else if (r.verdict === 'uncertain') lines.push(`<p class="adjust-main">${esc(A.uncertain)}</p>`);
+  else {
+    const p = { delta: f.int(Math.abs(r.deltaKcal)), intake: f.int(r.recommendedIntake) };
+    lines.push(`<p class="adjust-main">${esc(r.deltaKcal < 0 ? A.lower(p) : A.raise(p))}</p>`);
+    if (r.limit === 'cap') lines.push(`<p class="muted">${esc(A.capNote)}</p>`);
+    if (r.limit === 'floor') lines.push(`<p class="muted">${esc(A.floorNote)}</p>`);
+  }
+  lines.push(`<p class="muted small">${esc(A.disclaimer)}</p>`);
+  body.innerHTML = lines.join('');
 }
 
 function renderGoal(r: CalcResult | undefined) {
@@ -633,7 +663,7 @@ function renderGoalInner(r: CalcResult | undefined) {
   }
   renderMacros(macroBase, plan, errs);
   show();
-  renderGoalPlan(plan, weightKg, targetKg!, tdee.value);
+  renderGoalPlan(plan, weightKg, targetKg!, tdee.value, sex);
 }
 
 function renderMacros(
@@ -688,7 +718,7 @@ function renderMacros(
   $('#macro-warnings').innerHTML = m.warnings.map((w) => `<p class="note${w.level === 'warn' ? ' warn' : ''}">${esc(w.text)}</p>`).join('');
 }
 
-function renderGoalPlan(plan: GoalOk, weightKg: number, targetKg: number, tdeeValue: number) {
+function renderGoalPlan(plan: GoalOk, weightKg: number, targetKg: number, tdeeValue: number, sex: Sex) {
   const G = T.goal;
   $('#goal-result').hidden = false;
   $('#goal-intake').textContent = f.int(plan.intake);
@@ -717,7 +747,7 @@ function renderGoalPlan(plan: GoalOk, weightKg: number, targetKg: number, tdeeVa
 
   const card = $('#goal-chart-card');
   card.hidden = maintain;
-  activePlan = maintain ? undefined : { curve: plan.curve, targetKg };
+  activePlan = maintain ? undefined : { curve: plan.curve, targetKg, intake: plan.intake, rateKgPerWeek: plan.rateKgPerWeek, minIntake: INTAKE_FLOOR[sex] };
   if (!maintain) $('#goal-chart').innerHTML = renderGoalChart(plan, weightKg, targetKg, locale, G);
 }
 

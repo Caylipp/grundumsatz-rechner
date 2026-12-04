@@ -54,6 +54,10 @@ const fmt = formatters(locale);
       <div class="chart" id="log-chart">
         <p class="muted small">{t.noWeights}</p>
       </div>
+      <div class="plan-adjust" id="plan-adjust" aria-live="polite">
+        <h4>{t.adjust.h3}</h4>
+        <div id="plan-adjust-body"></div>
+      </div>
       <details class="entries">
         <summary><span id="log-count">{t.entries(0)}</span></summary>
         <div class="table-scroll">
@@ -178,6 +182,15 @@ const fmt = formatters(locale);
   .chart {
     min-height: 120px;
   }
+  .plan-adjust {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .plan-adjust h4 {
+    margin: 0 0 6px;
+    font-size: 0.98rem;
+  }
   .entries {
     margin-top: 12px;
   }
@@ -189,6 +202,13 @@ const fmt = formatters(locale);
 </style>
 
 <style is:global>
+  #plan-adjust-body p {
+    margin: 0 0 6px;
+    font-size: 0.9rem;
+  }
+  #plan-adjust-body .adjust-main {
+    font-weight: 650;
+  }
   .status {
     margin-top: 16px;
   }

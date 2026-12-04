@@ -11,10 +11,12 @@
 
 - Neu: **Plan-Linie im Verlaufs-Chart** (`packages/core/src/planTrack.ts`, getestet in `planTrack.test.ts`; Darstellung `apps/web/src/scripts/chart.ts`). Die Wochenkurve des Ziel-Rechners wird ab dem Datum des ersten Gewichtseintrags in den Kalender gelegt (Woche n = n × 7 Tage) und bis 28 Tage nach dem letzten Eintrag gestrichelt gezeichnet, dazu die Zielgewicht-Linie (nur wenn im sichtbaren Bereich). Legende in allen 4 Sprachen (`legendPlan`, `legendPlanTarget`). Mobile (Capacitor) nutzt dieselbe Oberfläche, daher automatisch dabei. Startgewicht des Plans ist das Gewicht im Rechner-Formular; weicht es vom ersten Log-Eintrag ab, sitzt die Linie entsprechend versetzt. Tests: 92 grün, Typecheck und Build grün.
 
+- Neu: **Plan-Check** (`packages/core/src/planAdjust.ts`, getestet in `planAdjust.test.ts`; Anzeige im Tracker unter dem Chart, `renderPlanAdjust` in `app.ts`, Texte `tracker.adjust` in 4 Sprachen). Letzte 28 Tage, Regressionstrend des Gewichts gegen die geplante Rate; Abweichung × 7700 kcal/kg ergibt den Vorschlag, gedeckelt auf ±300 kcal, auf 10 gerundet, nie unter die Zufuhr-Untergrenze (1.200/1.500). Erst ab 14 Tagen Spanne und 4 Wägungen, sonst Hinweis. Mit Kalorien (mind. 7 Tage, 50 % Abdeckung) zusätzlich geschätzter Verbrauch = Ø Zufuhr − Trend × 7700/7 mit Spanne; ohne Kalorien Vergleich Ist-/Soll-Rate und Vorschlag relativ zur Plan-Zufuhr. Unter 100 kcal Abweichung: "im Plan"; Abweichung kleiner als das Messrauschen: "unsicher", keine Änderung. Tests: 104 grün, Typecheck und Build grün. Nicht im Browser geklickt.
+
 ## Nächste Schritte
 - **Deploy** (bewusst nicht gemacht): `npm run deploy` nach Durchsicht der neuen Abschnitte auf dem iPhone/Browser.
 - Makro-Verteilung ggf. um Trainingsstatus (Eiweiß ohne Training niedriger) und Mahlzeitenverteilung erweitern.
-- Plan-Anpassung nach 2–4 Wochen aus dem gemessenen Verbrauch.
+- Plan-Check ggf. mit Rückschreiben der angepassten Zufuhr in den Ziel-Rechner (aktuell nur Vorschlag).
 - iOS-App neu bauen (`npm run ios:ipa`), PNG-Icons, Impressum/Datenschutz mit echten Angaben füllen (wie bisher offen).
 
 ## Offene Fragen an Philipp

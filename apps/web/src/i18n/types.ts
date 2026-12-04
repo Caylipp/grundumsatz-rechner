@@ -136,6 +136,20 @@ export interface UI {
     legendPlanTarget: S;
     csvHeader: S;
     chartAria: S;
+    adjust: {
+      h3: S;
+      needPlan: S;
+      notEnough: (days: number, weights: number) => S;
+      rates: (p: { actual: S; plan: S; range: S }) => S;
+      tdee: (p: { value: S; range: S; intake: S }) => S;
+      onTrack: S;
+      uncertain: S;
+      lower: (p: { delta: S; intake: S }) => S;
+      raise: (p: { delta: S; intake: S }) => S;
+      capNote: S;
+      floorNote: S;
+      disclaimer: S;
+    };
   };
   goal: {
     h2: S;
