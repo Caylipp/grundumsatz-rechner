@@ -1,4 +1,4 @@
-# Stand (2026-12-04)
+# Stand (2026-12-05)
 
 ## Was funktioniert
 - Formel-Kaskade mit Konfidenzbereich, Erklärung, Verlauf/adaptiver Verbrauch, 4 Sprachen (de/en/es/vi), PWA, iOS-Hülle (Capacitor) und Live-Seite auf Cloudflare (wie bisher).
@@ -15,9 +15,10 @@
 
 - Plan-Check, Untergrenze (2026-12-04): Lag die Ø-Zufuhr unter der Untergrenze (1200/1500) und der Verlauf zu langsam, stand „Erhöhen um 0 kcal“. Jetzt wird mindestens bis zur Untergrenze angehoben (weiter auf ±300 gedeckelt, Hinweis bleibt); ein Vorschlag von 0 kcal wird nie gezeigt, sondern „im Plan“ (mit Untergrenzen-Hinweis). 3 neue Tests, 107 grün, Build ok. Keine neuen Texte.
 
+- Neu (2026-12-05): **Trainingsstatus und Mahlzeitenverteilung** im Makro-Block (`macro.ts`: `PROTEIN_PER_KG_NO_STRENGTH`, `parseTraining`, `planMeals`, `parseMeals`; Auswahlfelder `training`/`meals` in `Goal.astro`, gespeichert wie die übrigen Ziel-Felder, wandern in Sicherung und Teilen-Link, alte Daten bleiben gültig). Standard "Kraft" = bisherige Spannen unverändert (Test belegt das für alle Ziele und beide Bezüge). Ohne Krafttraining (kein Training oder Ausdauer): Abnehmen 1,2–1,6, Halten 1,0–1,4, Zunehmen 1,2–1,6 g/kg Körpergewicht (fettfreie Masse 1,6–2,2 / 1,1–1,6 / 1,4–2,0); eigene Ableitung aus Morton 2018, ISSN 2017, Helms 2014, DGE. Mahlzeiten 2–5 (Standard 3): Eiweiß pro Mahlzeit (Spanne) und kcal pro Mahlzeit, Hinweis unter 20 g Eiweiß je Mahlzeit (Moore 2015, Schoenfeld/Aragon 2018). Texte in 4 Sprachen, Methodik ergänzt. Tests: 115 grün (vorher 107), Typecheck und Build grün, Browser-Check (Desktop und 390 px, 4 Sprachen, keine Konsolenfehler). Die Werte ohne Krafttraining sind meine Festlegung, bitte gegenlesen.
+
 ## Nächste Schritte
 - **Deploy** (bewusst nicht gemacht): `npm run deploy` nach Durchsicht der neuen Abschnitte auf dem iPhone/Browser.
-- Makro-Verteilung ggf. um Trainingsstatus (Eiweiß ohne Training niedriger) und Mahlzeitenverteilung erweitern.
 - Plan-Check ggf. mit Rückschreiben der angepassten Zufuhr in den Ziel-Rechner (aktuell nur Vorschlag).
 - iOS-App neu bauen (`npm run ios:ipa`), PNG-Icons, Impressum/Datenschutz mit echten Angaben füllen (wie bisher offen).
 

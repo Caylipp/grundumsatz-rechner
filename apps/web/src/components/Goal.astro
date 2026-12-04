@@ -66,11 +66,32 @@ const m = UI_TEXT[locale].macro;
         <span class="muted small">{m.proteinHint}</span>
         <span class="err small" data-goal-error="proteinPerKg"></span>
       </label>
+      <div class="macro-selects">
+        <label class="field">
+          <span class="label">{m.trainingLabel}</span>
+          <select name="training" form="goal-form" id="macro-training">
+            <option value="none">{m.trainingNone}</option>
+            <option value="endurance">{m.trainingEndurance}</option>
+            <option value="strength" selected>{m.trainingStrength}</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="label">{m.mealsLabel}</span>
+          <select name="meals" form="goal-form" id="macro-meals">
+            {[2, 3, 4, 5].map((n) => <option value={String(n)} selected={n === 3}>{m.mealsOption(n)}</option>)}
+          </select>
+        </label>
+      </div>
+      <p class="muted small macro-select-hint">{m.trainingHint}</p>
       <div id="macro-result" hidden>
         <p class="small muted" id="macro-ref"></p>
         <div class="macro-bar" id="macro-bar" role="img"></div>
         <div class="table-scroll">
           <table class="macro-table" id="macro-table"></table>
+        </div>
+        <h4 class="macro-meals-title" id="macro-meals-title">{m.mealsTitle}</h4>
+        <div class="table-scroll">
+          <table class="macro-table" id="macro-meals-table"></table>
         </div>
       </div>
       <div class="hints" id="macro-warnings"></div>
@@ -223,6 +244,20 @@ const m = UI_TEXT[locale].macro;
   .macro-input {
     max-width: 320px;
     margin: 10px 0 14px;
+  }
+  .macro-selects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    max-width: 480px;
+    margin: 10px 0 4px;
+  }
+  .macro-select-hint {
+    margin: 0 0 14px;
+  }
+  .macro-meals-title {
+    margin: 16px 0 6px;
+    font-size: 1rem;
   }
   .macro-bar {
     display: flex;

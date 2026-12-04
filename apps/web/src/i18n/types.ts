@@ -209,6 +209,17 @@ export interface UI {
     kcal: S;
     pct: S;
     bar: S;
+    trainingLabel: S;
+    trainingHint: S;
+    trainingNone: S;
+    trainingEndurance: S;
+    trainingStrength: S;
+    mealsLabel: S;
+    mealsTitle: S;
+    mealsOption: (n: number) => S;
+    mealProtein: S;
+    mealKcal: S;
+    mealLow: (g: S) => S;
     modelTitle: S;
     modelHtml: S;
   };

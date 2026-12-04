@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LOCALES } from '../src/i18n';
-import { planMacros, type MacroInput, type MacroOk } from '../src/macro';
+import { DEFAULT_MEALS, DEFAULT_TRAINING, parseMeals, parseTraining, planMacros, planMeals, type MacroInput, type MacroOk } from '../src/macro';
 import { buildBackup, decodeShare, encodeShare, parseBackup } from '../src/backup';
 
 const base: MacroInput = {
@@ -105,5 +105,77 @@ describe('Eiweiß-Eingabe in Sicherung und Teilen-Link (rückwärtskompatibel)',
     expect(decodeShare(encodeShare({ age: '30' }, goal))?.goal.proteinPerKg).toBe('2,1');
     const old = decodeShare(encodeShare({ age: '30' }, { targetKg: '75', pace: 'moderate', weeks: '' }));
     expect(old?.goal.proteinPerKg).toBeUndefined();
+  });
+});
+
+describe('Trainingsstatus', () => {
+  it('Standard (nicht angegeben) und Kraft = bisherige Spannen, alle Ziele und Bezüge', () => {
+    for (const direction of ['lose', 'maintain', 'gain'] as const) {
+      for (const ffmKg of [undefined, 60]) {
+        const a = ok({ direction, ffmKg });
+        const b = ok({ direction, ffmKg, training: 'strength' });
+        expect(b.proteinPerKg).toEqual(a.proteinPerKg);
+        expect(b.protein).toEqual(a.protein);
+        expect(a.training).toBe('strength');
+      }
+    }
+    expect(DEFAULT_TRAINING).toBe('strength');
+    expect(ok({ direction: 'lose' }).proteinPerKg).toEqual({ low: 1.8, high: 2.4 });
+  });
+
+  it('ohne Krafttraining: Abnehmen 1,2 bis 1,6 g/kg, niedriger als mit Kraft', () => {
+    const none = ok({ direction: 'lose', training: 'none' });
+    expect(none.proteinPerKg).toEqual({ low: 1.2, high: 1.6 });
+    expect(none.protein.low).toBeCloseTo(96, 5);
+    for (const direction of ['lose', 'maintain', 'gain'] as const) {
+      for (const ffmKg of [undefined, 60]) {
+        const s = ok({ direction, ffmKg, training: 'strength' });
+        const n = ok({ direction, ffmKg, training: 'none' });
+        expect(n.proteinPerKg.high).toBeLessThan(s.proteinPerKg.high);
+        expect(n.proteinPerKg.low).toBeLessThan(s.proteinPerKg.low);
+      }
+    }
+  });
+
+  it('Ausdauer wirkt wie kein Krafttraining (kein Kraftreiz)', () => {
+    expect(ok({ direction: 'lose', training: 'endurance' }).proteinPerKg).toEqual(ok({ direction: 'lose', training: 'none' }).proteinPerKg);
+  });
+
+  it('eigener Eiweißwert bleibt vom Trainingsstatus unberührt', () => {
+    expect(ok({ proteinPerKg: 2, training: 'none' }).protein.mid).toBeCloseTo(160, 5);
+  });
+
+  it('parseTraining und parseMeals bereinigen unbekannte Werte', () => {
+    expect(parseTraining('none')).toBe('none');
+    expect(parseTraining('quatsch')).toBe(DEFAULT_TRAINING);
+    expect(parseTraining(undefined)).toBe(DEFAULT_TRAINING);
+    expect(parseMeals('4')).toBe(4);
+    expect(parseMeals('9')).toBe(DEFAULT_MEALS);
+    expect(parseMeals('x')).toBe(DEFAULT_MEALS);
+  });
+});
+
+describe('Mahlzeitenverteilung', () => {
+  it('teilt Eiweiß-Spanne und Energie gleichmäßig', () => {
+    const m = ok({ direction: 'lose' });
+    const r = planMeals({ meals: 4, protein: m.protein, energy: 2400 });
+    expect(r.meals).toBe(4);
+    expect(r.protein.low).toBeCloseTo(m.protein.low / 4, 5);
+    expect(r.protein.high).toBeCloseTo(m.protein.high / 4, 5);
+    expect(r.protein.mid).toBeCloseTo(m.protein.mid / 4, 5);
+    expect(r.kcal).toBeCloseTo(600, 5);
+  });
+
+  it('begrenzt auf 2 bis 5 Mahlzeiten', () => {
+    const p = { low: 100, mid: 120, high: 140 };
+    expect(planMeals({ meals: 1, protein: p, energy: 2000 }).meals).toBe(2);
+    expect(planMeals({ meals: 8, protein: p, energy: 2000 }).meals).toBe(5);
+    expect(planMeals({ meals: 3.4, protein: p, energy: 2000 }).meals).toBe(3);
+  });
+
+  it('Hinweis, wenn der Richtwert pro Mahlzeit unter 20 g fällt', () => {
+    const p = { low: 60, mid: 70, high: 80 };
+    expect(planMeals({ meals: 5, protein: p, energy: 1500 }).lowPerMeal).toBe(true);
+    expect(planMeals({ meals: 3, protein: p, energy: 1500 }).lowPerMeal).toBe(false);
   });
 });

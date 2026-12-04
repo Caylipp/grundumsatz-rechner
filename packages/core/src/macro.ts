@@ -17,6 +17,36 @@ export const PROTEIN_PER_KG = {
   weight: { lose: [1.8, 2.4], maintain: [1.2, 1.8], gain: [1.6, 2.2] },
   ffm: { lose: [2.3, 3.1], maintain: [1.5, 2.2], gain: [2.0, 2.7] },
 } as const;
+/**
+ * Eiweißspannen ohne Krafttraining (Trainingsstatus "kein" oder "Ausdauer"). Der Mehrbedarf der hohen Werte
+ * stammt aus Studien mit Widerstandstraining (Morton 2018) bzw. Diät bei schlanken Trainierenden (Helms 2014);
+ * ohne Kraftreiz fällt die Spanne niedriger aus (DGE: 0,8 g/kg Minimum, ISSN 2017 für Abnehmen ab ca. 1,2).
+ * Eigene Ableitung aus diesen Quellen, kein Zitat einer Tabelle.
+ */
+export const PROTEIN_PER_KG_NO_STRENGTH = {
+  weight: { lose: [1.2, 1.6], maintain: [1.0, 1.4], gain: [1.2, 1.6] },
+  ffm: { lose: [1.6, 2.2], maintain: [1.1, 1.6], gain: [1.4, 2.0] },
+} as const;
+
+export type TrainingStatus = 'none' | 'endurance' | 'strength';
+export const TRAINING_STATUSES: readonly TrainingStatus[] = ['none', 'endurance', 'strength'];
+/** Standard = bisheriges Verhalten (Spannen mit Krafttraining) */
+export const DEFAULT_TRAINING: TrainingStatus = 'strength';
+export const MEALS_MIN = 2;
+export const MEALS_MAX = 5;
+export const DEFAULT_MEALS = 3;
+/** Unter diesem Richtwert je Mahlzeit wird die Muskelproteinsynthese kaum noch voll angeregt (Moore 2015, ca. 0,25 g/kg) */
+export const PROTEIN_PER_MEAL_LOW_G = 20;
+
+export function parseTraining(v: unknown): TrainingStatus {
+  return TRAINING_STATUSES.includes(v as TrainingStatus) ? (v as TrainingStatus) : DEFAULT_TRAINING;
+}
+
+export function parseMeals(v: unknown): number {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= MEALS_MIN && n <= MEALS_MAX ? n : DEFAULT_MEALS;
+}
+
 export const PROTEIN_OVERRIDE_MIN = 0.8;
 export const PROTEIN_OVERRIDE_MAX = 3.5;
 export const FAT_MIN_PER_KG = 0.6;
@@ -42,6 +72,8 @@ export interface MacroInput {
   ffmKg?: number;
   /** Eigener Eiweißwert in g je kg Bezugsmasse; leer = Standard nach Ziel */
   proteinPerKg?: number;
+  /** Trainingsstatus; leer = Standard (wie bisher: Spannen mit Krafttraining) */
+  training?: TrainingStatus;
   locale?: Locale;
 }
 
@@ -58,6 +90,7 @@ export interface MacroOk {
   /** Eiweiß in g je kg Bezugsmasse (low = high bei eigenem Wert) */
   proteinPerKg: { low: number; high: number };
   customProtein: boolean;
+  training: TrainingStatus;
   energy: number;
   energyRange: number;
   /** Gramm pro Tag */
@@ -95,7 +128,9 @@ export function planMacros(input: MacroInput): MacroPlan {
   const useFfm = input.ffmKg !== undefined && input.ffmKg > 0;
   const refKind = useFfm ? 'ffm' : 'weight';
   const refKg = useFfm ? input.ffmKg! : weightKg;
-  const [pLowKg, pHighKg] = custom ? [input.proteinPerKg!, input.proteinPerKg!] : PROTEIN_PER_KG[refKind][direction];
+  const training = parseTraining(input.training);
+  const table = training === 'strength' ? PROTEIN_PER_KG : PROTEIN_PER_KG_NO_STRENGTH;
+  const [pLowKg, pHighKg] = custom ? [input.proteinPerKg!, input.proteinPerKg!] : table[refKind][direction];
 
   const pLow = pLowKg * refKg;
   const pHigh = pHighKg * refKg;
@@ -135,6 +170,7 @@ export function planMacros(input: MacroInput): MacroPlan {
     refKg,
     proteinPerKg: { low: pLowKg, high: pHighKg },
     customProtein: custom,
+    training,
     energy: E,
     energyRange,
     protein: { low: pLow, mid: pMid, high: pHigh },
@@ -143,4 +179,33 @@ export function planMacros(input: MacroInput): MacroPlan {
     share,
     warnings,
   };
+}
+
+export interface MealInput {
+  meals: number;
+  /** Eiweiß pro Tag in g */
+  protein: MacroRange;
+  /** Energie pro Tag in kcal */
+  energy: number;
+}
+
+export interface MealPlan {
+  meals: number;
+  /** Eiweiß je Mahlzeit in g */
+  protein: MacroRange;
+  /** kcal je Mahlzeit */
+  kcal: number;
+  /** Richtwert je Mahlzeit unter PROTEIN_PER_MEAL_LOW_G */
+  lowPerMeal: boolean;
+}
+
+/** Gleichmäßige Verteilung auf 2 bis 5 Mahlzeiten. */
+export function planMeals(input: MealInput): MealPlan {
+  const meals = clamp(Math.round(input.meals), MEALS_MIN, MEALS_MAX);
+  const protein = {
+    low: input.protein.low / meals,
+    mid: input.protein.mid / meals,
+    high: input.protein.high / meals,
+  };
+  return { meals, protein, kcal: input.energy / meals, lowPerMeal: protein.mid < PROTEIN_PER_MEAL_LOW_G };
 }

@@ -13,6 +13,10 @@ import {
   planAdjustment,
   planGoal,
   planMacros,
+  planMeals,
+  PROTEIN_PER_MEAL_LOW_G,
+  parseTraining,
+  parseMeals,
   sanitizeFields,
   sanitizeLog,
   dayNumber,
@@ -534,13 +538,18 @@ let paceDirection: 'lose' | 'gain' | undefined;
 
 function goalSnapshot(): FieldMap {
   const out: FieldMap = {};
-  for (const name of ['targetKg', 'pace', 'weeks', 'proteinPerKg']) out[name] = (goalForm.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement).value;
+  for (const name of ['targetKg', 'pace', 'weeks', 'proteinPerKg', 'training', 'meals']) out[name] = (goalForm.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement).value;
   return out;
 }
 
 function goalRestore(state: FieldMap) {
   for (const name of ['targetKg', 'weeks', 'proteinPerKg']) {
     if (name in state) (goalForm.elements.namedItem(name) as HTMLInputElement).value = String(state[name] ?? '');
+  }
+  for (const name of ['training', 'meals']) {
+    const el = goalForm.elements.namedItem(name) as HTMLSelectElement;
+    if (name === 'training') el.value = parseTraining(state[name]);
+    else el.value = String(parseMeals(state[name]));
   }
   if (typeof state.pace === 'string') (goalForm.elements.namedItem('pace') as HTMLSelectElement).dataset.want = state.pace;
 }
@@ -689,6 +698,7 @@ function renderMacros(
     direction: plan ? plan.direction : 'maintain',
     ffmKg: b.r.bodyComposition?.ffmKg,
     proteinPerKg: proteinPerKg === undefined ? undefined : proteinPerKg,
+    training: parseTraining((goalForm.elements.namedItem('training') as HTMLSelectElement).value),
     locale,
   });
   $('#macro-source').textContent = planned ? M.srcGoal(f.int(energy)) : M.srcMaintain(f.int(energy), f.int(energyRange));
@@ -718,7 +728,14 @@ function renderMacros(
     row('fat', M.fat, m.fat, 9, m.share.fat) +
     row('carbs', M.carbs, m.carbs, 4, m.share.carbs) +
     `</tbody>`;
-  $('#macro-warnings').innerHTML = m.warnings.map((w) => `<p class="note${w.level === 'warn' ? ' warn' : ''}">${esc(w.text)}</p>`).join('');
+  const meals = planMeals({ meals: parseMeals((goalForm.elements.namedItem('meals') as HTMLSelectElement).value), protein: m.protein, energy });
+  const lowHigh = m.protein.high - m.protein.low < 0.5;
+  $('#macro-meals-table').innerHTML =
+    `<tbody><tr><td>${esc(M.mealProtein)}</td><td><span class="big">${f.int(meals.protein.mid)} g</span>` +
+    (lowHigh ? '' : `<br /><span class="muted small">${esc(M.span(f.int(meals.protein.low), f.int(meals.protein.high)))}</span>`) +
+    `</td></tr><tr><td>${esc(M.mealKcal)}</td><td><span class="big">${f.int(meals.kcal)} ${esc(M.kcal)}</span></td></tr></tbody>`;
+  const mealWarn = meals.lowPerMeal ? [{ level: 'info' as const, text: M.mealLow(f.int(PROTEIN_PER_MEAL_LOW_G)) }] : [];
+  $('#macro-warnings').innerHTML = [...m.warnings, ...mealWarn].map((w) => `<p class="note${w.level === 'warn' ? ' warn' : ''}">${esc(w.text)}</p>`).join('');
 }
 
 function renderGoalPlan(plan: GoalOk, weightKg: number, targetKg: number, tdeeValue: number, sex: Sex) {
@@ -877,6 +894,7 @@ function init() {
   goalForm.addEventListener('submit', (e) => e.preventDefault());
   const proteinEl = goalForm.elements.namedItem('proteinPerKg') as HTMLInputElement;
   proteinEl.addEventListener('input', onGoalChange);
+  for (const name of ['training', 'meals']) goalForm.elements.namedItem(name)!.addEventListener('change', onGoalChange);
 
   $('#reset-btn').addEventListener('click', () => {
     const keep = checked('remember');
