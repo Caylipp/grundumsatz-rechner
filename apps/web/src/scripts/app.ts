@@ -584,7 +584,10 @@ function renderPlanAdjust() {
   const rate = (x: number) => (Math.abs(x) < 0.005 ? '±' : x > 0 ? '+' : '−') + f.dec2(Math.abs(x));
   const lines = [`<p>${esc(A.rates({ actual: rate(r.actualRateKgPerWeek), plan: rate(r.planRateKgPerWeek), range: f.dec2(r.rateRange) }))}</p>`];
   if (r.tdee && r.avgIntake !== undefined) lines.push(`<p>${esc(A.tdee({ value: f.int(r.tdee.value), range: f.int(r.tdee.range), intake: f.int(r.avgIntake) }))}</p>`);
-  if (r.verdict === 'onTrack') lines.push(`<p class="adjust-main">${esc(A.onTrack)}</p>`);
+  if (r.verdict === 'onTrack') {
+    lines.push(`<p class="adjust-main">${esc(A.onTrack)}</p>`);
+    if (r.limit === 'floor') lines.push(`<p class="muted">${esc(A.floorNote)}</p>`);
+  }
   else if (r.verdict === 'uncertain') lines.push(`<p class="adjust-main">${esc(A.uncertain)}</p>`);
   else {
     const p = { delta: f.int(Math.abs(r.deltaKcal)), intake: f.int(r.recommendedIntake) };

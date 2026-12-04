@@ -95,6 +95,34 @@ describe('Plan-Anpassung aus dem gemessenen Verlauf', () => {
     expect(r.limit).toBe('floor');
   });
 
+  it('Zufuhr unter der Untergrenze und zu schnelle Abnahme: hebt mindestens bis zur Untergrenze an', () => {
+    // Plan -0.5, tatsächlich 0 -> Berechnung will senken; Ø Zufuhr 1100 liegt unter 1200
+    const r = planAdjustment({ entries: series(21, 0, 1100), planRateKgPerWeek: -0.5, planIntake: 1500, minIntake: 1200 });
+    if (r.status !== 'ok') throw new Error('erwartet ok');
+    expect(r.referenceIntake).toBe(1100);
+    expect(r.verdict).toBe('adjust');
+    expect(r.deltaKcal).toBe(100);
+    expect(r.recommendedIntake).toBe(1200);
+    expect(r.limit).toBe('floor');
+  });
+
+  it('Untergrenze: Anhebung bleibt auf +300 gedeckelt', () => {
+    const r = planAdjustment({ entries: series(21, 0, 700), planRateKgPerWeek: -0.5, planIntake: 1500, minIntake: 1200 });
+    if (r.status !== 'ok') throw new Error('erwartet ok');
+    expect(r.deltaKcal).toBe(PLAN_ADJUST_MAX_STEP);
+    expect(r.recommendedIntake).toBe(1000);
+    expect(r.limit).toBe('floor');
+  });
+
+  it('schlägt nie eine Änderung um 0 kcal vor', () => {
+    // Zufuhr genau auf der Untergrenze, Berechnung will senken -> keine Änderung, im Plan
+    const r = planAdjustment({ entries: series(21, 0, 1200), planRateKgPerWeek: -0.5, planIntake: 1500, minIntake: 1200 });
+    if (r.status !== 'ok') throw new Error('erwartet ok');
+    expect(r.deltaKcal).toBe(0);
+    expect(r.verdict).toBe('onTrack');
+    expect(r.limit).toBe('floor');
+  });
+
   it('bei stark streuendem Gewicht: unsicher, keine Änderung vorgeschlagen', () => {
     const noisy = series(14, -0.3).map((e, i) => ({ ...e, weightKg: (e.weightKg as number) + (i % 2 ? 1.5 : -1.5) }));
     const r = planAdjustment({ entries: noisy, planRateKgPerWeek: -0.5, planIntake: 1800 });

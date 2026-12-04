@@ -119,14 +119,22 @@ export function planAdjustment(input: PlanAdjustInput): PlanAdjustResult {
   let deltaKcal = 0;
   let limit: PlanAdjustOk['limit'];
   if (verdict === 'adjust') {
-    const capped = Math.max(-PLAN_ADJUST_MAX_STEP, Math.min(PLAN_ADJUST_MAX_STEP, raw));
+    const clamp = (v: number) => Math.max(-PLAN_ADJUST_MAX_STEP, Math.min(PLAN_ADJUST_MAX_STEP, v));
+    const capped = clamp(raw);
     if (capped !== raw) limit = 'cap';
     deltaKcal = Math.round(capped / 10) * 10;
     if (input.minIntake !== undefined && referenceIntake + deltaKcal < input.minIntake) {
-      deltaKcal = Math.min(0, Math.round(input.minIntake - referenceIntake));
-      if (referenceIntake < input.minIntake) deltaKcal = 0;
+      // Untergrenze: mindestens bis dorthin anheben (auch wenn die Berechnung senken wollte), weiter auf ± 300 gedeckelt
+      const toFloor = input.minIntake - referenceIntake;
+      deltaKcal = Math.round(clamp(Math.max(capped, toFloor)) / 10) * 10;
+      if (referenceIntake + deltaKcal < input.minIntake && deltaKcal < PLAN_ADJUST_MAX_STEP) {
+        deltaKcal = Math.min(PLAN_ADJUST_MAX_STEP, deltaKcal + 10);   // Rundung darf nicht unter die Grenze fallen
+      }
       limit = 'floor';
     }
+    // Nie "um 0 kcal" vorschlagen: dann ist der Verlauf (unter Beachtung der Untergrenze) im Plan
+    deltaKcal += 0;   // -0 vermeiden
+    if (deltaKcal === 0) verdict = 'onTrack';
   }
   return {
     status: 'ok',

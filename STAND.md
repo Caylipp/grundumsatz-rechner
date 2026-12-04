@@ -13,6 +13,8 @@
 
 - Neu: **Plan-Check** (`packages/core/src/planAdjust.ts`, getestet in `planAdjust.test.ts`; Anzeige im Tracker unter dem Chart, `renderPlanAdjust` in `app.ts`, Texte `tracker.adjust` in 4 Sprachen). Letzte 28 Tage, Regressionstrend des Gewichts gegen die geplante Rate; Abweichung × 7700 kcal/kg ergibt den Vorschlag, gedeckelt auf ±300 kcal, auf 10 gerundet, nie unter die Zufuhr-Untergrenze (1.200/1.500). Erst ab 14 Tagen Spanne und 4 Wägungen, sonst Hinweis. Mit Kalorien (mind. 7 Tage, 50 % Abdeckung) zusätzlich geschätzter Verbrauch = Ø Zufuhr − Trend × 7700/7 mit Spanne; ohne Kalorien Vergleich Ist-/Soll-Rate und Vorschlag relativ zur Plan-Zufuhr. Unter 100 kcal Abweichung: "im Plan"; Abweichung kleiner als das Messrauschen: "unsicher", keine Änderung. Tests: 104 grün, Typecheck und Build grün. Nicht im Browser geklickt.
 
+- Plan-Check, Untergrenze (2026-12-04): Lag die Ø-Zufuhr unter der Untergrenze (1200/1500) und der Verlauf zu langsam, stand „Erhöhen um 0 kcal“. Jetzt wird mindestens bis zur Untergrenze angehoben (weiter auf ±300 gedeckelt, Hinweis bleibt); ein Vorschlag von 0 kcal wird nie gezeigt, sondern „im Plan“ (mit Untergrenzen-Hinweis). 3 neue Tests, 107 grün, Build ok. Keine neuen Texte.
+
 ## Nächste Schritte
 - **Deploy** (bewusst nicht gemacht): `npm run deploy` nach Durchsicht der neuen Abschnitte auf dem iPhone/Browser.
 - Makro-Verteilung ggf. um Trainingsstatus (Eiweiß ohne Training niedriger) und Mahlzeitenverteilung erweitern.
