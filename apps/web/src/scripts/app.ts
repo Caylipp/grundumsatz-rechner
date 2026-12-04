@@ -581,7 +581,7 @@ function renderPlanAdjust() {
     body.innerHTML = `<p class="muted">${esc(A.notEnough(r.days, r.weights))}</p>`;
     return;
   }
-  const rate = (x: number) => signed(x, f.dec2);
+  const rate = (x: number) => (Math.abs(x) < 0.005 ? '±' : x > 0 ? '+' : '−') + f.dec2(Math.abs(x));
   const lines = [`<p>${esc(A.rates({ actual: rate(r.actualRateKgPerWeek), plan: rate(r.planRateKgPerWeek), range: f.dec2(r.rateRange) }))}</p>`];
   if (r.tdee && r.avgIntake !== undefined) lines.push(`<p>${esc(A.tdee({ value: f.int(r.tdee.value), range: f.int(r.tdee.range), intake: f.int(r.avgIntake) }))}</p>`);
   if (r.verdict === 'onTrack') lines.push(`<p class="adjust-main">${esc(A.onTrack)}</p>`);
