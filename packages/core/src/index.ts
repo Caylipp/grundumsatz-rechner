@@ -61,3 +61,4 @@ export {
   type MacroPlan,
   type MacroRange,
 } from './macro';
+export { planTrack, planWeightAt, type PlanTrackPoint } from './planTrack';

@@ -436,7 +436,8 @@ function renderLogTable() {
 
 function renderTrackerStatus(adaptive: AdaptiveResult | undefined, r: CalcResult | undefined) {
   const TR = T.tracker;
-  $('#log-chart').innerHTML = renderChart(log, adaptive, locale, TR);
+  lastAdaptive = adaptive;
+  refreshLogChart();
   const status = $('#adaptive-status');
   const teaser = $('#adaptive-teaser');
   if (!adaptive) {
@@ -555,7 +556,23 @@ function fillPaceOptions(dir: 'lose' | 'gain') {
   paceDirection = dir;
 }
 
+/** Plan fürs Verlaufs-Chart (nur Abnahme/Zunahme) und letztes adaptives Ergebnis. */
+let activePlan: { curve: GoalOk['curve']; targetKg: number } | undefined;
+let lastAdaptive: AdaptiveResult | undefined;
+
+function refreshLogChart() {
+  const firstWeight = log.find((e) => typeof e.weightKg === 'number');
+  const plan = activePlan && firstWeight ? { curve: activePlan.curve, startDate: firstWeight.date, targetKg: activePlan.targetKg } : undefined;
+  $('#log-chart').innerHTML = renderChart(log, lastAdaptive, locale, T.tracker, plan);
+}
+
 function renderGoal(r: CalcResult | undefined) {
+  activePlan = undefined;
+  renderGoalInner(r);
+  refreshLogChart();
+}
+
+function renderGoalInner(r: CalcResult | undefined) {
   const body = $('#goal-body');
   const tdee = r?.tdee;
   const weightKg = parseNum(val('weight'));
@@ -700,6 +717,7 @@ function renderGoalPlan(plan: GoalOk, weightKg: number, targetKg: number, tdeeVa
 
   const card = $('#goal-chart-card');
   card.hidden = maintain;
+  activePlan = maintain ? undefined : { curve: plan.curve, targetKg };
   if (!maintain) $('#goal-chart').innerHTML = renderGoalChart(plan, weightKg, targetKg, locale, G);
 }
 

@@ -215,6 +215,8 @@ export const en: UI = {
     legendTrend: 'Trend (smoothed)',
     legendReg: 'Regression line',
     legendKcal: 'Calories',
+    legendPlan: 'Plan (goal calculator, from first entry)',
+    legendPlanTarget: 'Target weight',
     csvHeader: 'date;weight_kg;kcal',
     chartAria: 'Weight history',
   },

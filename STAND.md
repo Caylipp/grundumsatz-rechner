@@ -1,4 +1,4 @@
-# Stand (2026-11-28, später am Tag)
+# Stand (2026-12-04)
 
 ## Was funktioniert
 - Formel-Kaskade mit Konfidenzbereich, Erklärung, Verlauf/adaptiver Verbrauch, 4 Sprachen (de/en/es/vi), PWA, iOS-Hülle (Capacitor) und Live-Seite auf Cloudflare (wie bisher).
@@ -9,10 +9,12 @@
 - Emoji-Bereinigung: das Stern-Zeichen am Ruheumsatz-Abzeichen und das Häkchen an den Stufen-Chips sind jetzt schlichte Linien-Icons (SVG bzw. CSS); sonst gab es in der angezeigten Oberfläche keine Emoji (Pfeile in Texten bleiben).
 - Tests: 87 grün (davon neu `macro.test.ts`; vorher 77), Browser-Smoke in 4 Sprachen (Makro-Karte erscheint, eigener Wert, Fehlerfall, keine Konsolenfehler) (vitest, davon neu `goal.test.ts`, `backup.test.ts`), Typecheck und Web-Build grün. Browser-Smoke (Headless Chrome, Link mit Eingaben) in allen 4 Sprachen ohne Fehler.
 
+- Neu: **Plan-Linie im Verlaufs-Chart** (`packages/core/src/planTrack.ts`, getestet in `planTrack.test.ts`; Darstellung `apps/web/src/scripts/chart.ts`). Die Wochenkurve des Ziel-Rechners wird ab dem Datum des ersten Gewichtseintrags in den Kalender gelegt (Woche n = n × 7 Tage) und bis 28 Tage nach dem letzten Eintrag gestrichelt gezeichnet, dazu die Zielgewicht-Linie (nur wenn im sichtbaren Bereich). Legende in allen 4 Sprachen (`legendPlan`, `legendPlanTarget`). Mobile (Capacitor) nutzt dieselbe Oberfläche, daher automatisch dabei. Startgewicht des Plans ist das Gewicht im Rechner-Formular; weicht es vom ersten Log-Eintrag ab, sitzt die Linie entsprechend versetzt. Tests: 92 grün, Typecheck und Build grün.
+
 ## Nächste Schritte
 - **Deploy** (bewusst nicht gemacht): `npm run deploy` nach Durchsicht der neuen Abschnitte auf dem iPhone/Browser.
 - Makro-Verteilung ggf. um Trainingsstatus (Eiweiß ohne Training niedriger) und Mahlzeitenverteilung erweitern.
-- Zielmarke im Verlaufs-Chart (Ist-Gewicht gegen den Plan) und Plan-Anpassung nach 2–4 Wochen aus dem gemessenen Verbrauch.
+- Plan-Anpassung nach 2–4 Wochen aus dem gemessenen Verbrauch.
 - iOS-App neu bauen (`npm run ios:ipa`), PNG-Icons, Impressum/Datenschutz mit echten Angaben füllen (wie bisher offen).
 
 ## Offene Fragen an Philipp

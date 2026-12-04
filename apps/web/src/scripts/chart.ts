@@ -1,4 +1,4 @@
-import { dayNumber, formatters, isoFromDay, type AdaptiveResult, type Locale, type LogEntry } from '@grundumsatz/core';
+import { dayNumber, formatters, isoFromDay, planTrack, type AdaptiveResult, type GoalPoint, type Locale, type LogEntry } from '@grundumsatz/core';
 import type { UI } from '../i18n';
 import { dateFormatter } from './util';
 
@@ -6,8 +6,18 @@ const W = 640;
 const H = 280;
 const PAD = { l: 44, r: 44, t: 14, b: 28 };
 
-/** Zeichnet Gewichtspunkte, geglätteten Trend, Regressionsgerade und Kalorienbalken als SVG. */
-export function renderChart(entries: LogEntry[], adaptive: AdaptiveResult | undefined, locale: Locale, t: UI['tracker']): string {
+export interface ChartPlan {
+  curve: GoalPoint[];
+  /** Plan-Start = Datum des ersten Gewichtseintrags */
+  startDate: string;
+  targetKg: number;
+}
+
+/** Plan wird bis so viele Tage nach dem letzten Eintrag gezeichnet. */
+const PLAN_LOOKAHEAD_DAYS = 28;
+
+/** Zeichnet Gewichtspunkte, geglätteten Trend, Regressionsgerade, Kalorienbalken und optional die Plan-Linie als SVG. */
+export function renderChart(entries: LogEntry[], adaptive: AdaptiveResult | undefined, locale: Locale, t: UI['tracker'], plan?: ChartPlan): string {
   const f = formatters(locale);
   const fd = dateFormatter(locale);
   const weights = entries.filter((e) => typeof e.weightKg === 'number') as (LogEntry & { weightKg: number })[];
@@ -15,8 +25,10 @@ export function renderChart(entries: LogEntry[], adaptive: AdaptiveResult | unde
 
   const days = entries.map((e) => dayNumber(e.date));
   const d0 = Math.min(...days);
-  const d1 = Math.max(d0 + 6, Math.max(...days));
-  const ws = weights.map((e) => e.weightKg);
+  const lastDay = Math.max(...days);
+  const track = plan ? planTrack(plan.curve, plan.startDate, { untilDate: isoFromDay(lastDay + PLAN_LOOKAHEAD_DAYS) }) : [];
+  const d1 = Math.max(d0 + 6, lastDay, ...track.map((p) => dayNumber(p.date)));
+  const ws = weights.map((e) => e.weightKg).concat(track.map((p) => p.expected));
   let wMin = Math.min(...ws);
   let wMax = Math.max(...ws);
   const padW = Math.max(0.5, (wMax - wMin) * 0.15);
@@ -61,6 +73,14 @@ export function renderChart(entries: LogEntry[], adaptive: AdaptiveResult | unde
   for (const e of weights) {
     parts.push(`<circle class="pt" cx="${x(dayNumber(e.date))}" cy="${y(e.weightKg)}" r="3.5"><title>${fd(e.date)}: ${f.dec1(e.weightKg)} kg</title></circle>`);
   }
+  if (plan && track.length >= 2) {
+    const px = (iso: string) => x(dayNumber(iso)).toFixed(1);
+    const ty = y(plan.targetKg);
+    if (ty >= PAD.t && ty <= PAD.t + ih) {
+      parts.push(`<line class="plan-target" x1="${PAD.l}" x2="${W - PAD.r}" y1="${ty}" y2="${ty}"><title>${t.legendPlanTarget}: ${f.dec1(plan.targetKg)} kg</title></line>`);
+    }
+    parts.push(`<path class="plan-line" d="${track.map((p, i) => `${i ? 'L' : 'M'}${px(p.date)},${y(p.expected).toFixed(1)}`).join('')}" />`);
+  }
   if (adaptive?.status === 'ok') {
     const path = adaptive.trend.map((p, i) => `${i ? 'L' : 'M'}${x(dayNumber(p.date)).toFixed(1)},${y(p.weight).toFixed(1)}`).join('');
     parts.push(`<path class="trend" d="${path}" />`);
@@ -73,6 +93,8 @@ export function renderChart(entries: LogEntry[], adaptive: AdaptiveResult | unde
     `<span><i style="background:var(--muted);opacity:.6;height:7px;width:7px;border-radius:50%"></i>${t.legendWeight}</span>`,
     ok ? `<span><i style="background:var(--accent)"></i>${t.legendTrend}</span>` : '',
     ok ? `<span><i style="background:var(--muted)"></i>${t.legendReg}</span>` : '',
+    track.length >= 2 ? `<span><i class="plan-key"></i>${t.legendPlan}</span>` : '',
+    track.length >= 2 && plan && y(plan.targetKg) >= PAD.t && y(plan.targetKg) <= PAD.t + ih ? `<span><i class="plan-target-key"></i>${t.legendPlanTarget}</span>` : '',
     kcals.length ? `<span><i style="background:#e2b04a;opacity:.6;height:8px"></i>${t.legendKcal}</span>` : '',
   ].join('');
 

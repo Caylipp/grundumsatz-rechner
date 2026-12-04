@@ -215,6 +215,8 @@ export const es: UI = {
     legendTrend: 'Tendencia (suavizada)',
     legendReg: 'Recta de regresión',
     legendKcal: 'Calorías',
+    legendPlan: 'Plan (calculadora de objetivo, desde el primer registro)',
+    legendPlanTarget: 'Peso objetivo',
     csvHeader: 'fecha;peso_kg;kcal',
     chartAria: 'Evolución del peso',
   },

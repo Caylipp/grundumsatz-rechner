@@ -132,6 +132,8 @@ export interface UI {
     legendTrend: S;
     legendReg: S;
     legendKcal: S;
+    legendPlan: S;
+    legendPlanTarget: S;
     csvHeader: S;
     chartAria: S;
   };

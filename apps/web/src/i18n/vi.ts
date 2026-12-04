@@ -215,6 +215,8 @@ export const vi: UI = {
     legendTrend: 'Xu hướng (làm mượt)',
     legendReg: 'Đường hồi quy',
     legendKcal: 'Calo',
+    legendPlan: 'Kế hoạch (máy tính mục tiêu, từ lần ghi đầu tiên)',
+    legendPlanTarget: 'Cân nặng mục tiêu',
     csvHeader: 'ngay;can_nang_kg;kcal',
     chartAria: 'Diễn biến cân nặng',
   },
